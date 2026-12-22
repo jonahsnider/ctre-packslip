@@ -2,74 +2,39 @@
 
 Unofficial [Packslip](https://packslip.dev/) manifests for the closed-source
 [CTR Electronics command-line tools](https://docs.ctr-electronics.com/cli-tools).
+[mise](https://mise.jdx.dev/) downloads the binaries directly from CTR Electronics (CTRE).
 
-This repository does not redistribute CTRE binaries. Its scheduled workflow
-downloads each selected artifact from CTRE, checks the MD5 and SHA-1 values in
-CTRE's HTTPS-served [release index](https://redist.ctr-electronics.com/index.json),
-computes stronger Packslip digests, and signs the resulting manifest with this
-repository's GitHub Actions identity.
+## Install with mise
 
-## Trust model
+| Install in the current project                                                      | Installed command           |
+| ----------------------------------------------------------------------------------- | --------------------------- |
+| `mise use packslip:github.com/jonahsnider/ctre-packslip/owlet`                      | `owlet`                     |
+| `mise use packslip:github.com/jonahsnider/ctre-packslip/corvus`                     | `corvus`                    |
+| `mise use packslip:github.com/jonahsnider/ctre-packslip/phoenix-diagnostics-server` | `PhoenixDiagnosticsProgram` |
+| `mise use packslip:github.com/jonahsnider/ctre-packslip/passerine`                  | `passerine`                 |
+| `mise use packslip:github.com/jonahsnider/ctre-packslip/caniv`                      | `caniv`                     |
 
-Every manifest declares `attested_by = "repackager"`. It proves that this
-repository observed the listed bytes at CTRE's official URLs and matched CTRE's
-published checksums. It is not a Packslip signed by CTRE, and the MD5/SHA-1
-values in CTRE's index are checksums rather than detached cryptographic
-signatures.
+## Releases and verification
 
-Published GitHub releases contain only the signed Packslip bundle. Versioned
-binary URLs continue to point directly to `redist.ctr-electronics.com`.
+The [daily workflow](.github/workflows/sync.yml) selects the latest stable version
+of each tool compatible with CTRE's current channel. It converts the fourth
+version component to SemVer build metadata. For example, `1.1.1.0` becomes
+`1.1.1+ctre.0`.
 
-## Tools
+The workflow downloads each binary from CTRE and checks its MD5 and SHA-1
+checksums against CTRE's [release index](https://redist.ctr-electronics.com/index.json)
+over HTTPS. Packslip computes stronger digests, signs the manifest with this
+repository's GitHub Actions identity, and verifies the bundle against the binaries.
 
-| Packslip project suffix      | Installed command           |
-| ---------------------------- | --------------------------- |
-| `owlet`                      | `owlet`                     |
-| `corvus`                     | `corvus`                    |
-| `phoenix-diagnostics-server` | `PhoenixDiagnosticsProgram` |
-| `passerine`                  | `passerine`                 |
-| `caniv`                      | `caniv`                     |
+Each manifest declares `attested_by = "repackager"`. CTRE provides
+checksums but does not sign the manifest.
 
-Install a tool by using this repository's eventual GitHub owner:
+[GitHub releases](https://github.com/jonahsnider/ctre-packslip/releases) contain
+only the signed Packslip bundles.
 
-```sh
-mise use packslip:github.com/<owner>/ctre-packslip/owlet
-```
+## Contributing
 
-The automation publishes only the newest non-prerelease version associated
-with CTRE's current channel. It deliberately excludes alpha and beta releases.
-Four-component CTRE versions are normalized to SemVer build metadata; for
-example, `1.1.1.0` becomes `1.1.1+ctre.0`.
-
-## Development
-
-Node.js and pnpm versions come from `package.json` through mise:
-
-```sh
-mise install
-pnpm install
-pnpm test
-pnpm build
-pnpm lint
-pnpm format
-pnpm knip
-```
-
-Inspect the releases the next synchronization would consider:
-
-```sh
-pnpm plan
-```
-
-Prepare and verify the upstream files for one release without signing it:
-
-```sh
-pnpm prepare-release -- --tool owlet --upstream-version 26.3.0 --out ./dist/owlet
-```
-
-Publishing runs only in GitHub Actions because Packslip uses the workflow's
-OIDC identity. The workflow refuses to overwrite an existing Packslip release
-asset.
+See the [contributing guide](CONTRIBUTING.md) for setup, checks, and local release preparation.
 
 ## Disclaimer
 
